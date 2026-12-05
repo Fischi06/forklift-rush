@@ -261,6 +261,13 @@ body.short #exit{font-size:11px;border-radius:10px;bottom:calc(var(--b) + max(8p
 
 #mpInfo{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin:8px 0;padding:10px 14px;border-radius:12px;background:#2a1f45;border:2px solid #7c3aed}
 #mpInfo span{opacity:.75;font-size:13px}#mpInfo b{font-size:24px;letter-spacing:.18em;color:#ffb36b}#mpInfo small{flex-basis:100%;opacity:.8;font-size:12px}
+
+body.short.wheel #horn{bottom:calc(var(--b)*2.2 + max(8px,env(safe-area-inset-bottom)) + 10px)}
+@media(max-width:600px){body.wheel:not(.rot) #horn{bottom:calc(var(--b)*2.2 + 22px)}}
+/* immer bildschirmfüllend, nie farbige Ränder (iPad) */
+html,body{background:#121419}
+body{position:fixed;inset:0;width:100%;height:100%}
+#v{width:100%;height:100%}
 </style>
 <div id="app">
 <canvas id="v"></canvas>
@@ -410,7 +417,8 @@ let PR=PR_MAX,frameN=0,ftAvg=16,prT=0;
 function adapt(dt){if(!dt)return;ftAvg+=(dt*1000-ftAvg)*.05;prT+=dt;if(prT<1.5)return;prT=0;
  let np=PR;if(ftAvg>26&&PR>PR_MIN)np=Math.max(PR_MIN,PR-.15);else if(ftAvg<15&&PR<PR_MAX)np=Math.min(PR_MAX,PR+.1);
  if(np!==PR){PR=np;ren.setPixelRatio(PR);resize()}}
-function resize(){orient();const w=VW(),h=VH();ren.setSize(w,h,false);cam.aspect=w/h;cam.fov=(w<h?90:76)+(SET.fovAdd||0);cam.updateProjectionMatrix()}addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,250));resize();layoutMirror();addEventListener('resize',layoutMirror);
+function resize(){orient();const w=VW(),h=VH();ren.setSize(w,h,false);cam.aspect=w/h;cam.fov=(w<h?90:76)+(SET.fovAdd||0);cam.updateProjectionMatrix()}addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,250));resize();
+const reMeasure=()=>{resize();layoutMirror()};if(window.visualViewport)visualViewport.addEventListener('resize',reMeasure);addEventListener('pageshow',reMeasure);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(reMeasure,200)});for(const t of[300,1000,2500])setTimeout(reMeasure,t);layoutMirror();addEventListener('resize',layoutMirror);
 
 // ---------- Halle (Maße wie in der Lagerseite) ----------
 const geo=new T3.BoxGeometry(1,1,1),batches={},solids=[];
@@ -1142,7 +1150,7 @@ function renderMain(){
 
 // ---------- Patch Notes (für alle Spieler sichtbar; bei jeder Änderung oben ergänzen) ----------
 const PATCH=[
- {v:'1.16',d:'05.12.2026',de:['Multiplayer: keine herumlaufenden Kollegen und kein Kollegen-Stapler mehr, nur die Leute am Packtisch','Menü sitzt jetzt mittig auf dem Bildschirm','Multiplayer: Koop-LKW mit 12 Plätzen kommt ab und zu an Rampe 1 – beide laden ihn gemeinsam, der Lohn wird geteilt','Die Hupe des Mitspielers ist aus seiner Richtung zu hören','Mitspieler als oranger Punkt auf der Minikarte und mit Namensschild im Rückspiegel','Wer das Spiel verlässt oder die Verbindung verliert, kann mit dem Lobby-Code wieder beitreten','Lobby-Code jederzeit im Menü (☰) sichtbar'],en:['Multiplayer: no walking coworkers or coworker forklift, only the people at the packing table','Menu is now centred on screen','Multiplayer: a 12-slot co-op truck sometimes arrives at ramp 1 – both load it together and split the pay','You hear your teammate’s horn from their direction','Teammate as an orange dot on the minimap and with name tag in the mirror','Players who leave or lose connection can rejoin with the lobby code','Lobby code visible any time in the menu (☰)']},
+ {v:'1.16',d:'05.12.2026',de:['Lenkrad-Steuerung: Hupe sitzt über dem Lenkrad statt darauf','Multiplayer: Menü ruckelt und springt nicht mehr','iPad: kein grüner Rand mehr, Spiel füllt immer den ganzen Bildschirm','Multiplayer: keine herumlaufenden Kollegen und kein Kollegen-Stapler mehr, nur die Leute am Packtisch','Menü sitzt jetzt mittig auf dem Bildschirm','Multiplayer: Koop-LKW mit 12 Plätzen kommt ab und zu an Rampe 1 – beide laden ihn gemeinsam, der Lohn wird geteilt','Die Hupe des Mitspielers ist aus seiner Richtung zu hören','Mitspieler als oranger Punkt auf der Minikarte und mit Namensschild im Rückspiegel','Wer das Spiel verlässt oder die Verbindung verliert, kann mit dem Lobby-Code wieder beitreten','Lobby-Code jederzeit im Menü (☰) sichtbar'],en:['Steering wheel mode: horn sits above the wheel instead of on it','Multiplayer: menu no longer stutters or jumps','iPad: no green border, the game always fills the screen','Multiplayer: no walking coworkers or coworker forklift, only the people at the packing table','Menu is now centred on screen','Multiplayer: a 12-slot co-op truck sometimes arrives at ramp 1 – both load it together and split the pay','You hear your teammate’s horn from their direction','Teammate as an orange dot on the minimap and with name tag in the mirror','Players who leave or lose connection can rejoin with the lobby code','Lobby code visible any time in the menu (☰)']},
  {v:'1.15',d:'05.12.2026',de:['Neu: Multiplayer im LKW-Modus für 2 Spieler (in der App-Version)','Öffentliche Lobbys erscheinen in einer Liste, private Lobbys betritt man mit einem 5-stelligen Code','Jeder belädt seine eigene Rampe und verdient sein eigenes Geld; Regale werden geteilt','Den Mitspieler siehst du mit Stapler, Namensschild und Palette auf der Gabel'],en:['New: multiplayer in truck mode for 2 players (in the app version)','Public lobbies show up in a list, private lobbies are joined with a 5-character code','Each player loads their own ramp and earns their own money; the racks are shared','You see your teammate with forklift, name tag and pallet on the forks']},
  {v:'1.14',d:'05.12.2026',de:['Nichts überlappt mehr mit der Dynamic Island oder den Bildschirmecken','Menü ist jetzt ein kleiner ☰-Knopf oben links','Aussteigen/Einsteigen als eigener Knopf direkt über "Aufnehmen"','Neuer Schalter "Hinweise in der Mitte" (z. B. "Noch 16 m"), standardmäßig aus'],en:['Nothing overlaps the Dynamic Island or screen corners any more','Menu is now a small ☰ button at the top left','Get out/in as its own button right above "Pick up"','New switch "Hints in the middle" (e.g. "16 m to go"), off by default']},
  {v:'1.13',d:'05.12.2026',de:['Neuer Regler "Steuerung" in den Einstellungen: Steuerknöpfe von 60 bis 200 % einstellbar, unabhängig von der HUD-Größe','Steuerung standardmäßig größer (120 %), Gas- und Rückwärtspedal höher'],en:['New "Controls" slider in settings: control buttons from 60 to 200 %, separate from the HUD size','Bigger controls by default (120 %), taller gas and reverse pedals']},
@@ -1285,8 +1293,8 @@ function mpMap(){if(!MP.on||!MP.st)return;const k=.29,X0=x=>(x-280)*k+2,Z=z=>(z-
 // Nach Verlassen/Verbindungsabbruch bleibt die Lobby offen: der Verbliebene wird Gastgeber, man kann mit dem Code wieder beitreten
 function mpKeepOpen(){if(!MP.c||!MP.code)return;MP.host=true;MP.peer=null;clearInterval(MP.lobT);
  const ann=()=>{if(MP.pub&&MP.host&&!MP.on&&MP.code)MP.c.publish(MQP+'lobby/'+MP.code,JSON.stringify({code:MP.code,name:mpLook().name,ts:Date.now(),pl:1,ver:MPVER}),{retain:true})};ann();MP.lobT=setInterval(ann,10000)}
-function mpInfo(){const e=$('mpInfo');if(!e)return;if(!MP.code||$('resume').hidden){e.hidden=true;return}e.hidden=false;
- e.innerHTML=`<span>${L2('Lobby-Code','Lobby code')}</span><b>${MP.code}</b><small>${MP.on&&MP.peer?L2('Du spielst mit {n} · deine Rampe: {r}','Playing with {n} · your ramp: {r}').replace('{n}',esc(MP.peer.name)).replace('{r}',MP.me+1):L2('Warte auf Mitspieler – mit diesem Code kann jemand (wieder) beitreten','Waiting for a player – this code lets someone (re)join')}</small>`}
+function mpInfo(){const e=$('mpInfo');if(!e)return;const show=!!MP.code&&!$('resume').hidden;if(e.hidden!==!show)e.hidden=!show;if(!show)return;
+ const h=`<span>${L2('Lobby-Code','Lobby code')}</span><b>${MP.code}</b><small>${MP.on&&MP.peer?L2('Du spielst mit {n} · deine Rampe: {r}','Playing with {n} · your ramp: {r}').replace('{n}',esc(MP.peer.name)).replace('{r}',MP.me+1):L2('Warte auf Mitspieler – mit diesem Code kann jemand (wieder) beitreten','Waiting for a player – this code lets someone (re)join')}</small>`;if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}}
 setInterval(mpInfo,500);
 // ---------- Zurück-Kopf: was "zurück" bedeutet, hängt vom offenen Menü ab ----------
 function backTarget(){const vis=id=>!$(id).hidden;
