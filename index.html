@@ -814,8 +814,12 @@ const near=(a,b,r)=>Math.hypot(a.x-b.x,a.z-b.z)<r;
 function ahead(n,p,r){const dx=p.x-n.x,dz=p.z-n.z,d=Math.hypot(dx,dz);return d<r&&(dx*Math.sin(n.h)+dz*Math.cos(n.h))/(d||1)>.2}
 function stepPath(n){if(n.loop){n.i=(n.i+1)%n.path.length;return}n.i+=n.dir;if(n.i>=n.path.length||n.i<0){n.dir*=-1;n.i+=2*n.dir}}
 const turnTo=(n,t,r)=>{const d=Math.atan2(Math.sin(t-n.h),Math.cos(t-n.h));n.h+=Math.max(-r,Math.min(r,d));return Math.abs(d)};
-function npcTick(dt){const T=performance.now()/1000,pl=onFoot?me:car;
- for(const w of workers){const m=w.m;
+let npcOff=false;
+// Im Multiplayer laufen keine Kollegen herum und kein Kollegen-Stapler fährt – nur die Leute am Packtisch bleiben
+function npcPark(off){if(off===npcOff)return;npcOff=off;for(const o of[...workers.filter(w=>!w.pack),npcF]){const g=o.m?o.m.g:o.g;
+ if(off){o.px=o.x;o.pz=o.z;o.x=o.z=-1e5;o.v=0;g.visible=false}else{o.x=o.px;o.z=o.pz;g.visible=true;g.position.set(o.x,0,o.z)}}}
+function npcTick(dt){const T=performance.now()/1000,pl=onFoot?me:car;npcPark(!!(MP.on||MP.code));
+ for(const w of workers){const m=w.m;if(npcOff&&!w.pack)continue;
   if(w.pack){m.g.position.set(w.x,0,w.z);m.g.rotation.y=w.h;m.ar.forEach((a,k)=>a.rotation.x=-1.1+Math.sin(T*3+k*1.7)*.35);m.lg.forEach(l=>l.rotation.x=0);continue}
   let go=w.wait<=0;if(w.wait>0)w.wait-=dt;
   if(ahead(w,npcF,45)||ahead(w,car,running?60:0)||ahead(w,me,onFoot?35:0)||near(w,pl,20))go=false;
@@ -824,7 +828,7 @@ function npcTick(dt){const T=performance.now()/1000,pl=onFoot?me:car;
    if(d<4){stepPath(w);if(Math.random()<.35)w.wait=1+Math.random()*3}}
   const sw=go?Math.sin(w.ph):0;m.lg[0].rotation.x=sw*.6;m.lg[1].rotation.x=-sw*.6;m.ar[0].rotation.x=-sw*.5;m.ar[1].rotation.x=sw*.5;
   m.g.position.set(w.x,go?Math.abs(Math.cos(w.ph))*.8:0,w.z);m.g.rotation.y=w.h}
- const f=npcF,[tx,tz]=NR[f.i],d=Math.hypot(tx-f.x,tz-f.z);let want=0;
+ if(npcOff)return;const f=npcF,[tx,tz]=NR[f.i],d=Math.hypot(tx-f.x,tz-f.z);let want=0;
  if(f.wait>0)f.wait-=dt;else{const off=turnTo(f,Math.atan2(tx-f.x,tz-f.z),dt*1.4);want=off<.25?Math.min(70,d*1.5+8):6;if(d<6){stepPath(f);f.wait=1.5}}
  const block=ahead(f,car,running?85:0)||ahead(f,me,onFoot?60:0)||workers.some(w=>ahead(f,w,50));
  if(block){want=0;f.honk+=dt;if(f.honk>2.5&&running&&near(f,pl,300)){f.honk=-4;tone(415,.3,.05,'sawtooth');tone(522,.3,.05,'sawtooth')}}else f.honk=Math.min(f.honk,0)+0;
@@ -1138,7 +1142,7 @@ function renderMain(){
 
 // ---------- Patch Notes (für alle Spieler sichtbar; bei jeder Änderung oben ergänzen) ----------
 const PATCH=[
- {v:'1.16',d:'05.12.2026',de:['Menü sitzt jetzt mittig auf dem Bildschirm','Multiplayer: Koop-LKW mit 12 Plätzen kommt ab und zu an Rampe 1 – beide laden ihn gemeinsam, der Lohn wird geteilt','Die Hupe des Mitspielers ist aus seiner Richtung zu hören','Mitspieler als oranger Punkt auf der Minikarte und mit Namensschild im Rückspiegel','Wer das Spiel verlässt oder die Verbindung verliert, kann mit dem Lobby-Code wieder beitreten','Lobby-Code jederzeit im Menü (☰) sichtbar'],en:['Menu is now centred on screen','Multiplayer: a 12-slot co-op truck sometimes arrives at ramp 1 – both load it together and split the pay','You hear your teammate’s horn from their direction','Teammate as an orange dot on the minimap and with name tag in the mirror','Players who leave or lose connection can rejoin with the lobby code','Lobby code visible any time in the menu (☰)']},
+ {v:'1.16',d:'05.12.2026',de:['Multiplayer: keine herumlaufenden Kollegen und kein Kollegen-Stapler mehr, nur die Leute am Packtisch','Menü sitzt jetzt mittig auf dem Bildschirm','Multiplayer: Koop-LKW mit 12 Plätzen kommt ab und zu an Rampe 1 – beide laden ihn gemeinsam, der Lohn wird geteilt','Die Hupe des Mitspielers ist aus seiner Richtung zu hören','Mitspieler als oranger Punkt auf der Minikarte und mit Namensschild im Rückspiegel','Wer das Spiel verlässt oder die Verbindung verliert, kann mit dem Lobby-Code wieder beitreten','Lobby-Code jederzeit im Menü (☰) sichtbar'],en:['Multiplayer: no walking coworkers or coworker forklift, only the people at the packing table','Menu is now centred on screen','Multiplayer: a 12-slot co-op truck sometimes arrives at ramp 1 – both load it together and split the pay','You hear your teammate’s horn from their direction','Teammate as an orange dot on the minimap and with name tag in the mirror','Players who leave or lose connection can rejoin with the lobby code','Lobby code visible any time in the menu (☰)']},
  {v:'1.15',d:'05.12.2026',de:['Neu: Multiplayer im LKW-Modus für 2 Spieler (in der App-Version)','Öffentliche Lobbys erscheinen in einer Liste, private Lobbys betritt man mit einem 5-stelligen Code','Jeder belädt seine eigene Rampe und verdient sein eigenes Geld; Regale werden geteilt','Den Mitspieler siehst du mit Stapler, Namensschild und Palette auf der Gabel'],en:['New: multiplayer in truck mode for 2 players (in the app version)','Public lobbies show up in a list, private lobbies are joined with a 5-character code','Each player loads their own ramp and earns their own money; the racks are shared','You see your teammate with forklift, name tag and pallet on the forks']},
  {v:'1.14',d:'05.12.2026',de:['Nichts überlappt mehr mit der Dynamic Island oder den Bildschirmecken','Menü ist jetzt ein kleiner ☰-Knopf oben links','Aussteigen/Einsteigen als eigener Knopf direkt über "Aufnehmen"','Neuer Schalter "Hinweise in der Mitte" (z. B. "Noch 16 m"), standardmäßig aus'],en:['Nothing overlaps the Dynamic Island or screen corners any more','Menu is now a small ☰ button at the top left','Get out/in as its own button right above "Pick up"','New switch "Hints in the middle" (e.g. "16 m to go"), off by default']},
  {v:'1.13',d:'05.12.2026',de:['Neuer Regler "Steuerung" in den Einstellungen: Steuerknöpfe von 60 bis 200 % einstellbar, unabhängig von der HUD-Größe','Steuerung standardmäßig größer (120 %), Gas- und Rückwärtspedal höher'],en:['New "Controls" slider in settings: control buttons from 60 to 200 %, separate from the HUD size','Bigger controls by default (120 %), taller gas and reverse pedals']},
