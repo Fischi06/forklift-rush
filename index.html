@@ -187,7 +187,7 @@ body.short #start .menu:has(#mMain:not([hidden])){max-width:760px}
 /* Charakter-Erstellung quer: Vorschau links, Optionen in zwei Spalten */
 body.short #starter .menu:has(.stcols){max-width:none;width:calc(var(--W) * 96 / 100)}
 body.short #stBody:has(.stcols){display:grid;grid-template-columns:minmax(0,26%) minmax(0,1fr);column-gap:18px;align-items:stretch}
-body.short #stBody:has(.stcols)>#stStage{height:auto;min-height:100%;margin:0}
+body.short #stBody:has(.stcols)>#stStage{height:auto;min-height:0;align-self:stretch;margin:0;contain:size}
 body.short .stcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px}
 body.short .stcols h4{margin:8px 0 5px!important}
 /* Shop quer: alle Stapler in einer Reihe, volle Breite */
@@ -1091,6 +1091,7 @@ function renderMain(){
 
 // ---------- Patch Notes (für alle Spieler sichtbar; bei jeder Änderung oben ergänzen) ----------
 const PATCH=[
+ {v:'1.12',d:'05.12.2026',de:['Charakter-Erstellung auf dem iPhone repariert: Vorschau und Optionen nutzen jetzt das ganze Querformat'],en:['Character creation fixed on iPhone: preview and options now use the full landscape screen']},
  {v:'1.11',d:'05.12.2026',de:['Installierte App: Hochkant erscheint der Hinweis "Bitte Handy drehen", quer dreht sich das Spiel ganz normal mit','Fehler behoben: Die Charakter-Vorschau konnte riesig werden und das Spiel hängen lassen','Keine grünen Ränder mehr in der App'],en:['Installed app: held upright it shows "Please turn your phone", in landscape the game rotates normally','Fixed: the character preview could grow huge and freeze the game','No more green borders in the app']},
  {v:'1.10',d:'05.12.2026',de:['Querformat wird immer erzwungen, auch wenn das Handy hochkant gehalten wird','Namensfeld bei der Charakter-Erstellung ohne Beispielnamen','Menüs im Querformat größer: Logo in einer Zeile, Einstellungen ohne Erklärtexte','Charakter-Erstellung neu aufgeteilt: Vorschau links, Optionen in zwei Spalten'],en:['Landscape is always enforced, even when the phone is held upright','Name field in character creation without a sample name','Bigger menus in landscape: one-line logo, settings without descriptions','Character creation rearranged: preview on the left, options in two columns']},
  {v:'1.9',d:'05.12.2026',de:['Kein Nebel mehr in der Halle, die Sicht reicht bis zur hinteren Wand','Menüs passen sich genau an den Bildschirm an: so groß wie möglich, ohne zu scrollen'],en:['No more fog in the hall, you can see all the way to the back wall','Menus fit the screen exactly: as large as possible without scrolling']},

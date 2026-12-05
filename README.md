@@ -5,4 +5,4 @@
 **Installieren:** iPhone: in Safari öffnen → Teilen → „Zum Home-Bildschirm“. Android: Chrome → „App installieren“.
 Updates kommen automatisch beim nächsten Start.
 
-Aktuelle Version: 1.11
+Aktuelle Version: 1.12
